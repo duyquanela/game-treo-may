@@ -52,14 +52,13 @@
   /* Header */
   .topbar {
     width: 100%;
-    max-width: 1280px;
+    max-width: 1120px;
     margin: 0 auto;
     padding: 16px 20px 10px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     gap: 12px;
-    flex-wrap: wrap;
   }
 
   .brand {
@@ -839,10 +838,6 @@
     <div class="brand">
       <h1 id="gameTitle" class="title">Ba Khung Hấp Năng</h1>
     </div>
-    <div class="top-actions">
-      <button id="btnBackup" class="btn" type="button">Sao lưu</button>
-      <button id="btnReset" class="btn btn-danger" type="button">Chơi lại</button>
-    </div>
   </header>
 
   <main class="main-wrap">
@@ -916,38 +911,6 @@
       </div>
       <div class="modal-actions">
         <button id="btnCloseOffline" class="btn btn-primary" type="button">Tiếp tục</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: Backup Export / Import -->
-  <div id="modalBackup" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="backupTitle">
-    <div class="modal">
-      <div id="backupTitle" class="modal-title">Mã sao lưu</div>
-      <div class="modal-body">
-        <div>Sao chép mã dưới đây để lưu dự phòng, hoặc dán mã sao lưu để khôi phục tiến trình:</div>
-        <textarea id="backupInput" class="backup-textarea" spellcheck="false" placeholder="Dán mã sao lưu bắt đầu bằng BKHN1..."></textarea>
-        <div id="backupMsg" class="backup-msg"></div>
-      </div>
-      <div class="modal-actions">
-        <button id="btnExportCode" class="btn" type="button">Xuất mã</button>
-        <button id="btnCopyCode" class="btn" type="button">Sao chép</button>
-        <button id="btnImportCode" class="btn btn-primary" type="button">Nhập khôi phục</button>
-        <button id="btnCloseBackup" class="btn" type="button">Đóng</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: Reset Confirmation (No confirm()) -->
-  <div id="modalReset" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
-    <div class="modal">
-      <div id="resetTitle" class="modal-title">Chơi lại từ đầu?</div>
-      <div class="modal-body">
-        <div>Toàn bộ năng lượng đã hấp thụ sẽ được đặt lại về ban đầu. Thao tác này không thể hoàn tác.</div>
-      </div>
-      <div class="modal-actions">
-        <button id="btnCancelReset" class="btn" type="button">Hủy</button>
-        <button id="btnConfirmReset" class="btn btn-danger" type="button">Xác nhận chơi lại</button>
       </div>
     </div>
   </div>
@@ -1560,79 +1523,8 @@
     modalOffline.classList.remove('open');
   });
 
-  // Backup modal
-  const modalBackup = document.getElementById('modalBackup');
-  const backupInput = document.getElementById('backupInput');
-  const backupMsg = document.getElementById('backupMsg');
-
-  function setBackupMsg(text, kind = '') {
-    backupMsg.textContent = text;
-    backupMsg.className = 'backup-msg' + (kind ? ' ' + kind : '');
-  }
-
-  document.getElementById('btnBackup').addEventListener('click', () => {
-    backupInput.value = exportBackupCode();
-    setBackupMsg('Đã xuất mã sao lưu hiện tại.', 'ok');
-    modalBackup.classList.add('open');
-  });
-
-  document.getElementById('btnExportCode').addEventListener('click', () => {
-    backupInput.value = exportBackupCode();
-    setBackupMsg('Đã cập nhật mã sao lưu mới nhất.', 'ok');
-  });
-
-  document.getElementById('btnCopyCode').addEventListener('click', async () => {
-    const val = backupInput.value.trim();
-    if (!val) {
-      setBackupMsg('Chưa có mã để sao chép.', 'err');
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(val);
-      setBackupMsg('Đã sao chép mã sao lưu vào bộ nhớ tạm.', 'ok');
-    } catch {
-      backupInput.select();
-      document.execCommand('copy');
-      setBackupMsg('Đã chọn và sao chép mã sao lưu.', 'ok');
-    }
-  });
-
-  document.getElementById('btnImportCode').addEventListener('click', () => {
-    const res = parseBackupCode(backupInput.value);
-    if (!res.ok) {
-      setBackupMsg(res.error, 'err');
-      return;
-    }
-    state = res.state;
-    saveState();
-    processTimeAdvance({ allowOfflineModal: true });
-    setBackupMsg('Khôi phục bản lưu thành công!', 'ok');
-  });
-
-  document.getElementById('btnCloseBackup').addEventListener('click', () => {
-    modalBackup.classList.remove('open');
-  });
-
-  // Reset confirmation modal
-  const modalReset = document.getElementById('modalReset');
-  document.getElementById('btnReset').addEventListener('click', () => {
-    modalReset.classList.add('open');
-  });
-  document.getElementById('btnCancelReset').addEventListener('click', () => {
-    modalReset.classList.remove('open');
-  });
-  document.getElementById('btnConfirmReset').addEventListener('click', () => {
-    state = createDefaultState(Date.now());
-    saveState();
-    modalReset.classList.remove('open');
-    updateUI();
-  });
-
-  // Close modals when clicking backdrop
-  [modalOffline, modalBackup, modalReset].forEach(backdrop => {
-    backdrop.addEventListener('click', e => {
-      if (e.target === backdrop) backdrop.classList.remove('open');
-    });
+  modalOffline.addEventListener('click', e => {
+    if (e.target === modalOffline) modalOffline.classList.remove('open');
   });
 
   /* =========================================================
